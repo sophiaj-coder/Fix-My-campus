@@ -1,117 +1,428 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>{% block title %}FixMyCampus{% endblock %}</title>
+
 <script src="https://cdn.tailwindcss.com"></script>
+
 <script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          brand: {
-            50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6',
-            600: '#2563eb', 700: '#1d4ed8',
-          }
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50:'#f5f3ff',
+          100:'#ede9fe',
+          400:'#a78bfa',
+          500:'#8b5cf6',
+          600:'#7c3aed',
+          700:'#6d28d9'
         }
+      },
+      fontFamily: {
+        sans: ['Inter','sans-serif']
       }
     }
   }
+}
 </script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
 <style>
-  [x-cloak] { display: none !important; }
+[x-cloak] { display:none !important; }
+
+:root {
+  --bg:#09090f;
+  --surface:#11111b;
+  --surface2:#191927;
+  --border:rgba(255,255,255,.08);
+  --muted:#9292a8;
+  --purple:#9270ff;
+  --cyan:#5ce1e6;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(124,58,237,.14),transparent 38%),
+    radial-gradient(ellipse at 90% 25%,rgba(34,211,238,.06),transparent 32%),
+    var(--bg);
+  color:#f4f4fa;
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+
+::selection {
+  background:rgba(139,92,246,.4);
+  color:white;
+}
+
+.glass-nav {
+  background:rgba(9,9,15,.82);
+  backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--border);
+}
+
+.brand-gradient {
+  background:linear-gradient(110deg,#b39aff,#818cf8,#22d3ee);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.brand-icon {
+  background:linear-gradient(135deg,#9b72ff,#5141d9);
+  box-shadow:0 0 28px rgba(139,92,246,.4);
+  transition:.3s ease;
+}
+
+.brand-icon:hover {
+  transform:rotate(-8deg) scale(1.08);
+  box-shadow:0 0 35px rgba(139,92,246,.65);
+}
+
+.nav-link {
+  color:#9292a8;
+  transition:all .22s ease;
+  border:1px solid transparent;
+}
+
+.nav-link:hover {
+  color:white;
+  background:rgba(255,255,255,.06);
+  transform:translateY(-1px);
+}
+
+.nav-link.active {
+  color:#c4b5fd;
+  background:rgba(139,92,246,.13);
+  border-color:rgba(139,92,246,.2);
+}
+
+.primary-btn {
+  background:linear-gradient(120deg,#9270ff,#6748df);
+  color:white;
+  box-shadow:0 5px 22px rgba(124,58,237,.22);
+  transition:all .25s ease;
+}
+
+.primary-btn:hover {
+  transform:translateY(-3px);
+  box-shadow:0 9px 30px rgba(124,58,237,.4);
+}
+
+.panel {
+  background:rgba(17,17,27,.88);
+  border:1px solid var(--border);
+  border-radius:18px;
+}
+
+.panel-hover {
+  transition:all .25s ease;
+}
+
+.panel-hover:hover {
+  border-color:rgba(167,139,250,.38);
+  transform:translateY(-4px);
+  box-shadow:0 15px 40px rgba(0,0,0,.22);
+}
+
+input,textarea,select {
+  color:#f4f4fa !important;
+  background:#11111b !important;
+  border-color:rgba(255,255,255,.12) !important;
+  border-radius:11px !important;
+}
+
+input::placeholder,textarea::placeholder {
+  color:#77778e !important;
+}
+
+input:focus,textarea:focus,select:focus {
+  outline:none;
+  border-color:#9270ff !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.14) !important;
+}
+
+.flash-success {
+  background:rgba(16,185,129,.1);
+  color:#6ee7b7;
+  border:1px solid rgba(16,185,129,.2);
+}
+
+.flash-error {
+  background:rgba(239,68,68,.1);
+  color:#fca5a5;
+  border:1px solid rgba(239,68,68,.2);
+}
+
+.page-enter {
+  animation:pageEnter .5s ease both;
+}
+
+@keyframes pageEnter {
+  from { opacity:0;transform:translateY(12px); }
+  to { opacity:1;transform:translateY(0); }
+}
+
+.online-dot {
+  width:7px;
+  height:7px;
+  background:#4ade80;
+  border-radius:50%;
+  box-shadow:0 0 10px #4ade80;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:.4; }
+}
+
+.profile-avatar {
+  background:linear-gradient(135deg,#9270ff,#22d3ee);
+  box-shadow:0 0 15px rgba(139,92,246,.2);
+}
+
+.mobile-nav {
+  scrollbar-width:none;
+}
+
+.mobile-nav::-webkit-scrollbar { display:none; }
+
+.toast {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  z-index:9999;
+  padding:15px 20px;
+  border:1px solid rgba(148,112,255,.35);
+  border-radius:14px;
+  background:#1b1b2b;
+  color:white;
+  box-shadow:0 15px 45px rgba(0,0,0,.4);
+  animation:toastIn .3s ease;
+  max-width:calc(100vw - 40px);
+}
+
+@keyframes toastIn {
+  from { opacity:0;transform:translateY(15px); }
+  to { opacity:1;transform:translateY(0); }
+}
+
+::-webkit-scrollbar { width:7px; }
+::-webkit-scrollbar-track { background:#09090f; }
+::-webkit-scrollbar-thumb {
+  background:#38334f;
+  border-radius:20px;
+}
+
+@media(max-width:640px) {
+  .mobile-nav { scrollbar-width:none; }
+  main { padding-top:22px !important; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
 </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col">
 
-<!-- ===================== NAVBAR ===================== -->
-<nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex justify-between h-16 items-center">
-      <a href="{{ url_for('dashboard') }}" class="flex items-center gap-2 text-xl font-bold text-brand-700">
-        <span class="text-2xl">🛠️</span>
-        <span>FixMy<span class="text-slate-800">Campus</span></span>
+<body class="min-h-screen flex flex-col">
+
+<!-- NAVIGATION -->
+<nav class="glass-nav sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="h-[76px] flex justify-between items-center">
+
+      <!-- BRAND -->
+      <a href="{{ url_for('index') }}" class="flex items-center gap-3">
+        <div class="brand-icon w-11 h-11 rounded-xl flex items-center justify-center text-white text-xl font-extrabold">
+          F
+        </div>
+
+        <div>
+          <div class="font-extrabold tracking-tight text-xl" style="font-family:'Space Grotesk',sans-serif">
+            FixMy<span class="brand-gradient">Campus.</span>
+          </div>
+          <div class="text-[9px] text-slate-500 tracking-[.19em] uppercase">
+            Campus community platform
+          </div>
+        </div>
       </a>
 
       {% if current_user %}
-      <div class="hidden md:flex items-center gap-1">
+
+      <!-- DESKTOP NAVIGATION -->
+      <div class="hidden md:flex items-center gap-2">
+
         <a href="{{ url_for('dashboard') }}"
-           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'dashboard' else 'text-slate-600 hover:bg-slate-100' }}">
-          Dashboard
+           class="nav-link px-4 py-2.5 rounded-xl text-sm font-medium {{ 'active' if request.endpoint == 'dashboard' else '' }}">
+          <span class="mr-1">⌂</span> Overview
         </a>
-        <a href="{{ url_for('report_issue') }}"
-           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'report_issue' else 'text-slate-600 hover:bg-slate-100' }}">
-          Report Issue
-        </a>
+
         <a href="{{ url_for('my_issues') }}"
-           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'my_issues' else 'text-slate-600 hover:bg-slate-100' }}">
-          My Issues
+           class="nav-link px-4 py-2.5 rounded-xl text-sm font-medium {{ 'active' if request.endpoint == 'my_issues' else '' }}">
+          <span class="mr-1">▤</span> My Issues
         </a>
+
+        <a href="{{ url_for('report_issue') }}"
+           class="nav-link px-4 py-2.5 rounded-xl text-sm font-medium {{ 'active' if request.endpoint == 'report_issue' else '' }}">
+          <span class="mr-1">＋</span> Report
+        </a>
+
         {% if current_user.role == 'admin' %}
         <a href="{{ url_for('admin_dashboard') }}"
-           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-amber-50 text-amber-700' if request.endpoint == 'admin_dashboard' else 'text-slate-600 hover:bg-slate-100' }}">
-          Admin
+           class="nav-link px-4 py-2.5 rounded-xl text-sm font-medium {{ 'active' if request.endpoint == 'admin_dashboard' else '' }}">
+          <span class="mr-1">⚙</span> Admin
         </a>
         {% endif %}
+
       </div>
 
+      <!-- USER PROFILE -->
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline text-sm text-slate-500">
-          {{ current_user.full_name }}
-          {% if current_user.role == 'admin' %}
-          <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">ADMIN</span>
-          {% endif %}
-        </span>
+
+        <div class="hidden sm:flex items-center gap-3">
+
+          <div class="profile-avatar w-10 h-10 rounded-full flex items-center justify-center text-white font-bold">
+            {{ current_user.full_name[0]|upper if current_user.full_name else 'U' }}
+          </div>
+
+          <div>
+            <div class="text-sm font-semibold text-white">
+              {{ current_user.full_name }}
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500">
+              <span class="online-dot"></span>
+              {{ current_user.role|title }}
+            </div>
+          </div>
+
+        </div>
+
         <a href="{{ url_for('logout') }}"
-           class="text-sm font-medium text-slate-500 hover:text-red-600 px-3 py-2 rounded-md hover:bg-red-50">
-          Logout
+           class="text-sm text-slate-400 hover:text-red-400 px-3 py-2 rounded-lg hover:bg-red-500/10 transition">
+          Logout ↗
+        </a>
+
+      </div>
+
+      {% else %}
+
+      <!-- GUEST NAVIGATION -->
+      <div class="flex items-center gap-4">
+        <a href="{{ url_for('login') }}" class="text-sm text-slate-300 hover:text-white transition">
+          Login
+        </a>
+
+        <a href="{{ url_for('register') }}"
+           class="primary-btn px-5 py-2.5 rounded-xl text-sm font-semibold">
+          Get Started →
         </a>
       </div>
+
       {% endif %}
+
     </div>
 
+    <!-- MOBILE NAVIGATION -->
     {% if current_user %}
-    <!-- mobile nav -->
-    <div class="md:hidden flex gap-1 pb-3 overflow-x-auto">
-      <a href="{{ url_for('dashboard') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'dashboard' else 'text-slate-600 bg-slate-100' }}">Dashboard</a>
-      <a href="{{ url_for('report_issue') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'report_issue' else 'text-slate-600 bg-slate-100' }}">Report Issue</a>
-      <a href="{{ url_for('my_issues') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'my_issues' else 'text-slate-600 bg-slate-100' }}">My Issues</a>
+    <div class="mobile-nav md:hidden flex gap-2 pb-3 overflow-x-auto">
+
+      <a href="{{ url_for('dashboard') }}"
+         class="nav-link px-4 py-2 rounded-xl text-xs whitespace-nowrap {{ 'active' if request.endpoint == 'dashboard' else '' }}">
+        ◈ Overview
+      </a>
+
+      <a href="{{ url_for('report_issue') }}"
+         class="nav-link px-4 py-2 rounded-xl text-xs whitespace-nowrap {{ 'active' if request.endpoint == 'report_issue' else '' }}">
+        + Report Issue
+      </a>
+
+      <a href="{{ url_for('my_issues') }}"
+         class="nav-link px-4 py-2 rounded-xl text-xs whitespace-nowrap {{ 'active' if request.endpoint == 'my_issues' else '' }}">
+        ▤ My Issues
+      </a>
+
       {% if current_user.role == 'admin' %}
-      <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-amber-50 text-amber-700' if request.endpoint == 'admin_dashboard' else 'text-slate-600 bg-slate-100' }}">Admin</a>
+      <a href="{{ url_for('admin_dashboard') }}"
+         class="nav-link px-4 py-2 rounded-xl text-xs whitespace-nowrap {{ 'active' if request.endpoint == 'admin_dashboard' else '' }}">
+        ⚙ Admin
+      </a>
       {% endif %}
+
     </div>
     {% endif %}
+
   </div>
 </nav>
 
-<!-- ===================== FLASH MESSAGES ===================== -->
-<div class="max-w-6xl mx-auto px-4 sm:px-6 w-full mt-4">
+<!-- FLASH MESSAGES -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 w-full mt-4">
+
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       <div class="space-y-2">
-      {% for category, message in messages %}
-        <div class="rounded-lg px-4 py-3 text-sm font-medium flex items-start gap-2
-                    {{ 'bg-emerald-50 text-emerald-800 border border-emerald-200' if category == 'success'
-                       else 'bg-red-50 text-red-800 border border-red-200' }}">
-          <span>{{ '✅' if category == 'success' else '⚠️' }}</span>
+
+      {% for category,message in messages %}
+        <div class="rounded-xl px-4 py-3 text-sm font-medium flex items-start gap-3 {{ 'flash-success' if category == 'success' else 'flash-error' }}">
+          <span class="font-bold">
+            {{ '✓' if category == 'success' else '!' }}
+          </span>
           <span>{{ message }}</span>
         </div>
       {% endfor %}
+
       </div>
     {% endif %}
   {% endwith %}
+
 </div>
 
-<!-- ===================== PAGE CONTENT ===================== -->
-<main class="max-w-6xl mx-auto px-4 sm:px-6 w-full flex-1 py-6">
+<!-- MAIN CONTENT -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 w-full flex-1 py-8 page-enter">
   {% block content %}{% endblock %}
 </main>
 
-<footer class="text-center text-xs text-slate-400 py-6">
-  FixMyCampus &middot; Campus Issue &amp; Maintenance Tracker &middot; Built with Flask + SQLite + Tailwind
+<!-- FOOTER -->
+<footer class="border-t border-white/[.06] mt-10">
+  <div class="max-w-7xl mx-auto px-4 py-7 flex flex-col sm:flex-row justify-between items-center gap-3">
+
+    <div class="text-xs text-slate-500">
+      © 2026 FixMyCampus. Built for better campuses.
+    </div>
+
+    <div class="flex items-center gap-2 text-xs text-slate-500">
+      <span class="online-dot"></span>
+      Your Campus. Your Voice. Your Change.
+    </div>
+
+  </div>
 </footer>
 
+<!-- TOAST CONTAINER -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/interactions.js') }}"></script>
+
 {% block scripts %}{% endblock %}
+
 </body>
 </html>

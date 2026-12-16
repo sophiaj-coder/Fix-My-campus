@@ -1,49 +1,150 @@
-{# Reusable issue card. Expects `issue` in context. #}
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-  <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}" class="block">
+
+{# Reusable FixMyCampus issue card #}
+
+<div class="group panel panel-hover overflow-hidden flex flex-col rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/40">
+
+  <!-- IMAGE AREA -->
+  <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
+     class="block relative overflow-hidden h-52 bg-slate-900">
+
     {% if issue.before_image %}
-    <img src="{{ url_for('static', filename=issue.before_image) }}" alt="{{ issue.title }}"
-         class="w-full h-40 object-cover">
+      <img
+        src="{{ url_for('static', filename=issue.before_image) }}"
+        alt="{{ issue.title }}"
+        loading="eager"
+        decoding="async"
+        class="issue-card-photo w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+      >
+
+      <div style="display:none;"
+           class="w-full h-full bg-gradient-to-br from-slate-900 via-[#17152d] to-violet-950 items-center justify-center">
+        <div class="text-center">
+          <div class="text-5xl text-violet-400/50 mb-3">◈</div>
+          <p class="text-xs text-slate-400">Image unavailable</p>
+        </div>
+      </div>
+
     {% else %}
-    <div class="w-full h-40 bg-slate-100 flex items-center justify-center text-slate-300 text-4xl">
-      📷
-    </div>
+      <div class="w-full h-full bg-gradient-to-br from-slate-900 via-[#17152d] to-violet-950 flex items-center justify-center">
+        <div class="text-center">
+          <div class="text-5xl text-violet-400/50 mb-3">◈</div>
+          <p class="text-xs text-slate-400">No image available</p>
+        </div>
+      </div>
     {% endif %}
-  </a>
 
-  <div class="p-4 flex flex-col gap-2 flex-1">
-    <div class="flex items-start justify-between gap-2">
-      <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
-         class="font-semibold text-slate-800 hover:text-brand-600 leading-snug">
-        {{ issue.title }}
-      </a>
+    <!-- IMAGE GRADIENT -->
+    <div class="absolute inset-0 bg-gradient-to-t from-[#080b16]/80 via-transparent to-black/10 pointer-events-none"></div>
 
+    <!-- CATEGORY -->
+    <div class="absolute bottom-4 left-4">
+      <span class="px-3 py-1.5 rounded-lg bg-black/40 backdrop-blur-md border border-white/10 text-white text-[10px] uppercase tracking-widest font-bold">
+        {{ issue.category }}
+      </span>
+    </div>
+
+    <!-- STATUS -->
+    <div class="absolute top-4 right-4">
       {% if issue.status == 'Pending' %}
-      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Pending</span>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold bg-rose-950/80 text-rose-300 border border-rose-400/30 backdrop-blur-xl">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+          Pending
+        </span>
+
       {% elif issue.status == 'In Progress' %}
-      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">In Progress</span>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-950/80 text-amber-300 border border-amber-400/30 backdrop-blur-xl">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          In progress
+        </span>
+
       {% else %}
-      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Resolved</span>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-400/30 backdrop-blur-xl">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          {{ issue.status }}
+        </span>
       {% endif %}
     </div>
 
-    <div class="flex flex-wrap gap-1.5 text-xs text-slate-500">
-      <span class="bg-slate-100 px-2 py-0.5 rounded-md">📍 {{ issue.building_name }}{% if issue.room_number %} · {{ issue.room_number }}{% endif %}</span>
-      <span class="bg-slate-100 px-2 py-0.5 rounded-md">🏷️ {{ issue.category }}</span>
+    <!-- VIEW DETAILS -->
+    <div class="absolute bottom-4 right-4 text-white/70 text-xs opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+      View details →
     </div>
 
-    <p class="text-sm text-slate-500 line-clamp-2">{{ issue.description }}</p>
+  </a>
 
-    <div class="mt-auto pt-3 flex items-center justify-between">
-      <span class="text-xs text-slate-400">by {{ issue.reporter_name }} &middot; {{ issue.created_at[:10] }}</span>
+  <!-- CARD CONTENT -->
+  <div class="p-5 flex flex-col flex-1 gap-4">
 
-      <button type="button"
-              data-issue-id="{{ issue.issue_id }}"
-              class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border transition
-                     {{ 'bg-brand-600 text-white border-brand-600' if issue.user_has_upvoted else 'bg-white text-slate-600 border-slate-300 hover:border-brand-400 hover:text-brand-600' }}">
-        <span class="upvote-arrow">▲</span>
-        <span class="upvote-count">{{ issue.upvote_count }}</span>
+    <!-- TITLE AND DESCRIPTION -->
+    <div>
+      <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
+         class="block text-lg font-bold text-white leading-snug group-hover:text-violet-300 transition-colors duration-200">
+        {{ issue.title }}
+      </a>
+
+      <p class="text-sm text-slate-400 mt-2 leading-relaxed line-clamp-2">
+        {{ issue.description }}
+      </p>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="flex items-center gap-2.5 text-xs text-slate-400">
+      <span class="w-8 h-8 shrink-0 rounded-lg bg-violet-500/10 border border-violet-500/10 flex items-center justify-center text-violet-400">
+        ⌖
+      </span>
+
+      <div class="min-w-0">
+        <p class="text-slate-300 font-medium truncate">
+          {{ issue.building_name }}
+        </p>
+
+        {% if issue.room_number %}
+          <p class="text-slate-500 text-[10px] mt-0.5">
+            Room {{ issue.room_number }}
+          </p>
+        {% else %}
+          <p class="text-slate-500 text-[10px] mt-0.5">Campus location</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="mt-auto pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3">
+
+      <!-- REPORTER -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-violet-500 to-indigo-700 flex items-center justify-center text-white text-xs font-bold shadow-lg shadow-violet-950/30">
+          {{ (issue.reporter_name or 'S')[0]|upper }}
+        </div>
+
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-300 truncate">
+            {{ issue.reporter_name or 'Student' }}
+          </p>
+
+          <p class="text-[10px] text-slate-500 mt-0.5">
+            {{ issue.created_at[:10] if issue.created_at else 'Recently reported' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- UPVOTE -->
+      <button
+        type="button"
+        data-issue-id="{{ issue.issue_id }}"
+        aria-label="Upvote this issue"
+        aria-pressed="{{ 'true' if issue.user_has_upvoted else 'false' }}"
+        class="upvote-btn shrink-0 group/vote inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 hover:-translate-y-0.5
+        {{ 'bg-violet-500/15 text-violet-300 border-violet-500/40' if issue.user_has_upvoted else 'bg-slate-900/80 text-slate-400 border-slate-700 hover:border-violet-500/60 hover:bg-violet-500/10 hover:text-violet-300' }}">
+
+        <span class="upvote-arrow transition-transform duration-200 group-hover/vote:-translate-y-0.5">▲</span>
+
+        <span class="upvote-count tabular-nums">
+          {{ issue.upvote_count or 0 }}
+        </span>
       </button>
+
     </div>
   </div>
 </div>

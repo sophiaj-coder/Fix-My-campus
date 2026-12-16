@@ -1,103 +1,330 @@
+
 {% extends "base.html" %}
-{% block title %}Report Issue - FixMyCampus{% endblock %}
+
+{% block title %}Report an Issue | FixMyCampus{% endblock %}
+
 {% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<div class="max-w-2xl mx-auto">
-  <h1 class="text-2xl font-bold text-slate-800 mb-1">Report a Campus Issue</h1>
-  <p class="text-slate-500 text-sm mb-6">Give as much detail as you can so the admin team can act fast.</p>
+<style>
+.location-map {
+    height: 350px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #514477;
+    background: #111528;
+}
+.leaflet-container {
+    background: #111528;
+}
+</style>
 
-  <form method="POST" action="{{ url_for('report_issue') }}" enctype="multipart/form-data"
-        class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+<div class="max-w-3xl mx-auto page-enter space-y-7">
 
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Issue Title</label>
-      <input type="text" name="title" required value="{{ form.get('title', '') }}"
-             placeholder="e.g. Broken ceiling fan in Room 204"
-             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+  <section>
+    <div class="flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-violet-400 mb-3">
+      <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+      Community contribution
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">
+      Report an <span class="text-violet-400">issue.</span>
+    </h1>
+
+    <p class="text-slate-400 mt-3 text-sm md:text-base leading-relaxed">
+      Help make your campus better. Tell us what's wrong and where it needs attention.
+    </p>
+  </section>
+
+  <form method="POST"
+        action="{{ url_for('report_issue') }}"
+        enctype="multipart/form-data"
+        class="panel p-5 md:p-8 space-y-7">
+
+    <div class="space-y-5">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center font-bold">01</div>
+        <div>
+          <h2 class="text-white font-semibold">Issue information</h2>
+          <p class="text-xs text-slate-500 mt-1">Give your report a clear title and category.</p>
+        </div>
+      </div>
+
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+        <label for="issue-title" class="block text-sm font-semibold text-slate-300 mb-2">
+          Issue title <span class="text-rose-400">*</span>
+        </label>
+        <input id="issue-title" type="text" name="title" required maxlength="150"
+          value="{{ form.get('title', '') }}"
+          placeholder="e.g. Wi-Fi not working in Block B"
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-4 py-3 text-sm placeholder:text-slate-600 focus:outline-none focus:border-violet-500">
+      </div>
+
+      <div>
+        <label for="category-select" class="block text-sm font-semibold text-slate-300 mb-2">
+          Issue category <span class="text-rose-400">*</span>
+        </label>
         <select name="category" required id="category-select"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="" disabled {{ 'selected' if not form.get('category') }}>Select category</option>
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 text-slate-300 px-4 py-3 text-sm">
+          <option value="" disabled {{ 'selected' if not form.get('category') }}>Choose a category</option>
           {% for c in ALL_CATEGORIES %}
           <option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>
           {% endfor %}
         </select>
       </div>
+    </div>
+
+    <div class="space-y-5">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold">02</div>
+        <div>
+          <h2 class="text-white font-semibold">Location details</h2>
+          <p class="text-xs text-slate-500 mt-1">Help the team find the problem.</p>
+        </div>
+      </div>
+
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">Building</label>
+        <label for="building-select" class="block text-sm font-semibold text-slate-300 mb-2">
+          Building <span class="text-rose-400">*</span>
+        </label>
         <select name="building_name" required id="building-select"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="" disabled {{ 'selected' if not form.get('building_name') }}>Select building</option>
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 text-slate-300 px-4 py-3 text-sm">
+          <option value="" disabled {{ 'selected' if not form.get('building_name') }}>Select a building</option>
           {% for b in ALL_BUILDINGS %}
           <option value="{{ b }}" {{ 'selected' if form.get('building_name') == b }}>{{ b }}</option>
           {% endfor %}
         </select>
       </div>
+
+      <div id="open-issues-notice"
+        class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm p-4">
+      </div>
+
+      <div>
+        <label for="room-number" class="block text-sm font-semibold text-slate-300 mb-2">
+          Room / location number <span class="text-slate-500 font-normal">(optional)</span>
+        </label>
+        <input id="room-number" type="text" name="room_number"
+          value="{{ form.get('room_number', '') }}"
+          placeholder="e.g. 204, Block B, Library"
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-4 py-3 text-sm placeholder:text-slate-600">
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-300">Pin the exact issue location</h3>
+          <p class="text-xs text-slate-500 mt-1">Click on the map to place a marker where the issue is located.</p>
+        </div>
+
+        <input type="hidden" name="latitude" id="issue-latitude">
+        <input type="hidden" name="longitude" id="issue-longitude">
+
+        <div id="reportLocationMap" class="location-map"></div>
+
+        <p id="locationMessage" class="text-xs text-violet-300">
+          No map location selected yet.
+        </p>
+
+        <button type="button" id="clearLocation"
+          class="text-xs text-rose-400 hover:text-rose-300">
+          Clear selected location
+        </button>
+      </div>
     </div>
 
-    <!-- Dynamic notice: filled in by JS when a building is selected -->
-    <div id="open-issues-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-sm p-3"></div>
+    <div class="space-y-5">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">03</div>
+        <div>
+          <h2 class="text-white font-semibold">Describe the problem</h2>
+          <p class="text-xs text-slate-500 mt-1">More detail helps the team understand the issue.</p>
+        </div>
+      </div>
 
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Room / Location Number <span class="text-slate-400 font-normal">(optional)</span></label>
-      <input type="text" name="room_number" value="{{ form.get('room_number', '') }}" placeholder="e.g. 204, Block B"
-             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <div>
+        <label for="issue-description" class="block text-sm font-semibold text-slate-300 mb-2">
+          Description <span class="text-rose-400">*</span>
+        </label>
+        <textarea id="issue-description" name="description" required rows="5"
+          placeholder="Explain what happened, when you noticed it, and how it affects students..."
+          class="w-full rounded-xl bg-slate-900 border border-slate-700 text-white px-4 py-3 text-sm placeholder:text-slate-600 resize-y">{{ form.get('description', '') }}</textarea>
+      </div>
     </div>
 
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
-      <textarea name="description" required rows="4" placeholder="Describe the issue in detail..."
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">{{ form.get('description', '') }}</textarea>
+    <div class="space-y-5">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-fuchsia-500/10 text-fuchsia-400 flex items-center justify-center font-bold">04</div>
+        <div>
+          <h2 class="text-white font-semibold">Add a photo</h2>
+          <p class="text-xs text-slate-500 mt-1">A photo can help explain the problem.</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="issue-photo"
+          class="group block cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-violet-500/70 bg-slate-900/50 p-7 md:p-9 text-center transition">
+          <div id="upload-placeholder">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/10 text-violet-400 flex items-center justify-center text-2xl mb-4">↑</div>
+            <p class="text-sm font-semibold text-white">Click to upload a photo</p>
+            <p class="text-xs text-slate-500 mt-2">PNG, JPG, GIF or WEBP · Maximum 5 MB</p>
+          </div>
+          <img id="photo-preview" class="hidden max-h-64 mx-auto rounded-xl object-contain" alt="Selected photo preview">
+          <p id="photo-name" class="hidden text-xs text-violet-300 mt-3"></p>
+        </label>
+
+        <input id="issue-photo" type="file" name="photo"
+          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" class="sr-only">
+
+        <p class="text-xs text-slate-500 mt-3">Photos are optional.</p>
+      </div>
     </div>
 
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Photo <span class="text-slate-400 font-normal">(optional)</span></label>
-      <input type="file" name="photo" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
-             class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:text-sm file:font-semibold hover:file:bg-brand-100">
-      <p class="text-xs text-slate-400 mt-1">Max 5 MB. PNG, JPG, GIF, or WEBP.</p>
-    </div>
+    <div class="pt-5 border-t border-slate-800 space-y-4">
+      <div class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
+        <span class="text-emerald-400 text-base">✓</span>
+        <p>Please make sure your information is accurate before submitting. Your report will be added to the campus issue feed.</p>
+      </div>
 
-    <button type="submit"
-            class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition">
-      Submit Issue
-    </button>
+      <button type="submit"
+        class="w-full primary-btn flex items-center justify-center gap-2 py-3.5 text-sm">
+        Submit issue <span>→</span>
+      </button>
+
+      <p class="text-center text-xs text-slate-600">Together, we can make campus better.</p>
+    </div>
   </form>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const buildingSelect = document.getElementById('building-select');
-  const notice = document.getElementById('open-issues-notice');
+const buildingSelect = document.getElementById('building-select');
+const notice = document.getElementById('open-issues-notice');
 
-  async function checkOpenIssues() {
+async function checkOpenIssues() {
     const building = buildingSelect.value;
-    if (!building) {
-      notice.classList.add('hidden');
-      return;
-    }
-    try {
-      const res = await fetch(`/api/open-issues?building=${encodeURIComponent(building)}`);
-      const data = await res.json();
-      if (data.count > 0) {
-        const list = data.issues.map(i => `&bull; ${i.title} (${i.status})`).join('<br>');
-        notice.innerHTML = `⚠️ There ${data.count === 1 ? 'is' : 'are'} already <strong>${data.count}</strong> open issue${data.count === 1 ? '' : 's'} reported in <strong>${building}</strong>:<br>${list}`;
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
-      }
-    } catch (err) {
-      notice.classList.add('hidden');
-    }
-  }
 
-  buildingSelect.addEventListener('change', checkOpenIssues);
-  // Run once on load in case the building was pre-filled (e.g. after a validation error).
-  checkOpenIssues();
+    if (!building) {
+        notice.classList.add('hidden');
+        notice.replaceChildren();
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/open-issues?building=${encodeURIComponent(building)}`);
+        if (!res.ok) throw new Error('Could not load issues');
+
+        const data = await res.json();
+        notice.replaceChildren();
+
+        if (data.count > 0) {
+            const heading = document.createElement('p');
+            heading.className = 'font-semibold mb-2';
+            heading.textContent =
+                `⚠ There ${data.count === 1 ? 'is' : 'are'} already ${data.count} open issue${data.count === 1 ? '' : 's'} reported in ${building}:`;
+
+            notice.appendChild(heading);
+
+            const list = document.createElement('ul');
+            list.className = 'space-y-1 text-xs';
+
+            data.issues.forEach(issue => {
+                const item = document.createElement('li');
+                item.textContent = `• ${issue.title} (${issue.status})`;
+                list.appendChild(item);
+            });
+
+            notice.appendChild(list);
+            notice.classList.remove('hidden');
+        } else {
+            notice.classList.add('hidden');
+        }
+    } catch (err) {
+        notice.classList.add('hidden');
+        notice.replaceChildren();
+    }
+}
+
+buildingSelect.addEventListener('change', checkOpenIssues);
+checkOpenIssues();
+
+// Campus map and location picker
+const campusCenter = [13.001, 77.588];
+
+const locationMap = L.map('reportLocationMap').setView(campusCenter, 17);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 20
+}).addTo(locationMap);
+
+let selectedMarker = null;
+
+locationMap.on('click', function(event) {
+    const lat = event.latlng.lat;
+    const lng = event.latlng.lng;
+
+    document.getElementById('issue-latitude').value = lat;
+    document.getElementById('issue-longitude').value = lng;
+
+    if (selectedMarker) locationMap.removeLayer(selectedMarker);
+
+    selectedMarker = L.marker([lat, lng]).addTo(locationMap);
+
+    document.getElementById('locationMessage').textContent =
+        `Location selected: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+});
+
+document.getElementById('clearLocation').addEventListener('click', function() {
+    if (selectedMarker) locationMap.removeLayer(selectedMarker);
+    selectedMarker = null;
+
+    document.getElementById('issue-latitude').value = '';
+    document.getElementById('issue-longitude').value = '';
+    document.getElementById('locationMessage').textContent =
+        'No map location selected yet.';
+});
+
+// Photo preview
+const photoInput = document.getElementById('issue-photo');
+const photoPreview = document.getElementById('photo-preview');
+const photoName = document.getElementById('photo-name');
+const uploadPlaceholder = document.getElementById('upload-placeholder');
+
+photoInput.addEventListener('change', function() {
+    const file = this.files[0];
+
+    if (!file) {
+        photoPreview.classList.add('hidden');
+        photoName.classList.add('hidden');
+        uploadPlaceholder.classList.remove('hidden');
+        return;
+    }
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+
+    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        alert('Please choose a PNG, JPG, GIF or WEBP image under 5 MB.');
+        this.value = '';
+        photoPreview.classList.add('hidden');
+        photoName.classList.add('hidden');
+        uploadPlaceholder.classList.remove('hidden');
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        photoPreview.src = event.target.result;
+        photoPreview.classList.remove('hidden');
+        photoName.textContent = file.name;
+        photoName.classList.remove('hidden');
+        uploadPlaceholder.classList.add('hidden');
+    };
+
+    reader.readAsDataURL(file);
+});
 </script>
 {% endblock %}

@@ -1,0 +1,358 @@
+
+{% extends "base.html" %}
+
+{% block title %}Campus Map | FixMyCampus{% endblock %}
+
+{% block content %}
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+  .map-page {
+    max-width: 1450px;
+    margin: auto;
+    padding: 28px 20px;
+    color: #f8fafc;
+  }
+
+  .map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .map-heading h1 {
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .map-heading p {
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+
+  .map-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .map-stat {
+    background: #151b2b;
+    border: 1px solid #273247;
+    border-radius: 14px;
+    padding: 13px 18px;
+    min-width: 120px;
+  }
+
+  .map-stat span {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .map-stat strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 4px;
+  }
+
+  .map-panel {
+    background: #111827;
+    border: 1px solid #273247;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .map-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 20px;
+    border-bottom: 1px solid #273247;
+  }
+
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .map-filter {
+    background: #1e293b;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 9px 12px;
+  }
+
+  #campusMap {
+    width: 100%;
+    height: 620px;
+    z-index: 1;
+    background: #172033;
+  }
+
+  .map-empty {
+    padding: 24px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .leaflet-popup-content-wrapper,
+  .leaflet-popup-tip {
+    background: #111827;
+    color: white;
+  }
+
+  .map-popup {
+    min-width: 180px;
+  }
+
+  .map-popup h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+
+  .map-popup p {
+    font-size: 12px;
+    margin: 4px 0;
+    color: #cbd5e1;
+  }
+
+  .map-popup a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #a78bfa;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media(max-width: 650px) {
+    #campusMap {
+      height: 470px;
+    }
+
+    .map-page {
+      padding: 18px 12px;
+    }
+  }
+</style>
+
+<div class="map-page">
+
+  <div class="map-heading">
+    <div>
+      <h1>Campus Issue Map</h1>
+      <p>Explore reported problems across your campus.</p>
+    </div>
+
+    <a href="{{ url_for('report_issue') }}"
+       class="btn btn-primary">
+      + Report an Issue
+    </a>
+  </div>
+
+  <div class="map-stats">
+    <div class="map-stat">
+      <span>Mapped issues</span>
+      <strong id="totalCount">0</strong>
+    </div>
+
+    <div class="map-stat">
+      <span>Pending</span>
+      <strong id="pendingCount">0</strong>
+    </div>
+
+    <div class="map-stat">
+      <span>In Progress</span>
+      <strong id="progressCount">0</strong>
+    </div>
+
+    <div class="map-stat">
+      <span>Resolved</span>
+      <strong id="resolvedCount">0</strong>
+    </div>
+  </div>
+
+  <div class="map-panel">
+
+    <div class="map-toolbar">
+      <div class="map-legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#f59e0b"></span>
+          Pending
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#38bdf8"></span>
+          In Progress
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#22c55e"></span>
+          Resolved
+        </div>
+      </div>
+
+      <select id="statusFilter" class="map-filter">
+        <option value="All">All issues</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+    </div>
+
+    <div id="campusMap"></div>
+
+    <div class="map-empty" id="mapEmpty" hidden>
+      No issues have been pinned to the map yet.
+      Students can add a location while reporting an issue.
+    </div>
+
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const issues = {{ issues | tojson }};
+
+  // Bengaluru city centre is only the initial fallback view.
+  // Students' actual selected coordinates determine the issue pins.
+  const map = L.map("campusMap").setView([12.9716, 77.5946], 12);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  const markers = [];
+
+  const colors = {
+    "Pending": "#f59e0b",
+    "In Progress": "#38bdf8",
+    "Resolved": "#22c55e"
+  };
+
+  function createPopup(issue) {
+    const container = document.createElement("div");
+    container.className = "map-popup";
+
+    const title = document.createElement("h3");
+    title.textContent = issue.title || "Campus issue";
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (issue.category || "Other");
+
+    const building = document.createElement("p");
+    building.textContent = "Building: " + (issue.building_name || "Not specified");
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (issue.status || "Pending");
+
+    const link = document.createElement("a");
+    link.href = "/issue/" + encodeURIComponent(issue.issue_id);
+    link.textContent = "View issue →";
+
+    container.append(title, category, building, status, link);
+    return container;
+  }
+
+  function drawMarkers(filter = "All") {
+    markers.forEach(marker => map.removeLayer(marker.layer));
+    markers.length = 0;
+
+    const visibleIssues = issues.filter(issue => {
+      const validCoordinates =
+        Number.isFinite(Number(issue.latitude)) &&
+        Number.isFinite(Number(issue.longitude)) &&
+        issue.latitude !== null &&
+        issue.longitude !== null;
+
+      return validCoordinates &&
+        (filter === "All" || issue.status === filter);
+    });
+
+    visibleIssues.forEach(issue => {
+      const color = colors[issue.status] || "#a78bfa";
+
+      const marker = L.circleMarker(
+        [Number(issue.latitude), Number(issue.longitude)],
+        {
+          radius: 10,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.95
+        }
+      ).addTo(map);
+
+      marker.bindPopup(createPopup(issue));
+
+      markers.push({
+        layer: marker,
+        status: issue.status
+      });
+    });
+
+    document.getElementById("mapEmpty").hidden =
+      visibleIssues.length > 0;
+
+    if (markers.length > 0 && filter === "All") {
+      const bounds = L.featureGroup(
+        markers.map(item => item.layer)
+      ).getBounds();
+
+      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 17 });
+    }
+  }
+
+  function updateStats() {
+    document.getElementById("totalCount").textContent = issues.length;
+
+    document.getElementById("pendingCount").textContent =
+      issues.filter(i => i.status === "Pending").length;
+
+    document.getElementById("progressCount").textContent =
+      issues.filter(i => i.status === "In Progress").length;
+
+    document.getElementById("resolvedCount").textContent =
+      issues.filter(i => i.status === "Resolved").length;
+  }
+
+  document.getElementById("statusFilter").addEventListener("change", e => {
+    drawMarkers(e.target.value);
+  });
+
+  updateStats();
+  drawMarkers();
+</script>
+
+{% endblock %}

@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - FixMyCampus{% endblock %}
+{% block content %}
+
+<style>
+.admin-page {
+  color: #e2e8f0;
+}
+
+.admin-card, .issue-card {
+  background: #11111f;
+  border: 1px solid #292940;
+  border-radius: 16px;
+  transition: .25s ease;
+}
+
+.issue-card:hover {
+  border-color: #6250a0;
+  transform: translateY(-2px);
+}
+
+.admin-heading { color: #f8fafc; }
+.admin-muted { color: #9292a8; }
+
+.admin-input {
+  width: 100%;
+  background: #0b0b18;
+  color: #f1f5f9;
+  border: 1px solid #303047;
+  border-radius: 10px;
+  outline: none;
+  color-scheme: dark;
+}
+
+.admin-input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139,92,246,.13);
+}
+
+.admin-input option {
+  background: #151525;
+  color: white;
+}
+
+.admin-button {
+  background: linear-gradient(110deg,#7c3aed,#6366f1);
+  color: white;
+  border-radius: 10px;
+  transition: .2s ease;
+}
+
+.admin-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(124,58,237,.25);
+}
+
+.stat-card {
+  background: linear-gradient(145deg,#19192c,#11111f);
+  border: 1px solid #292940;
+  border-radius: 15px;
+}
+
+.admin-label {
+  display: block;
+  color: #a1a1b5;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.admin-file {
+  color: #9292a8;
+}
+
+.admin-file::file-selector-button {
+  background: #292044;
+  color: #c4b5fd;
+  border: 1px solid #49377a;
+  border-radius: 7px;
+  padding: 7px 10px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.admin-divider {
+  border-color: #292940;
+}
+
+.admin-page input[type="checkbox"] {
+  accent-color: #8b5cf6;
+}
+
+.admin-page a {
+  text-decoration: none;
+}
+
+.admin-page .issue-description {
+  color: #a1a1b5;
+}
+
+@media(max-width:640px) {
+  .admin-page .issue-card {
+    padding: 14px;
+  }
+}
+</style>
+
+<div class="admin-page space-y-6">
+
+  <!-- HEADER -->
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-400/20 flex items-center justify-center text-2xl">
+        🛡️
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold admin-heading">Admin Dashboard</h1>
+        <p class="text-sm admin-muted mt-1">Campus operations and issue management</p>
+      </div>
+    </div>
+
+    <span class="px-3 py-2 rounded-full bg-violet-500/10 border border-violet-400/20 text-violet-300 text-xs font-bold">
+      ADMIN VIEW
+    </span>
+  </div>
+
+  <div class="h-px bg-slate-700/50"></div>
+
+  <!-- STATISTICS -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+    <div class="stat-card p-4">
+      <p class="text-xs admin-muted font-semibold">TOTAL ISSUES</p>
+      <p class="text-3xl font-bold text-white mt-3">{{ stats.total or 0 }}</p>
+      <p class="text-xs text-violet-300 mt-1">All reported issues</p>
+    </div>
+
+    <div class="stat-card p-4">
+      <p class="text-xs admin-muted font-semibold">PENDING</p>
+      <p class="text-3xl font-bold text-red-400 mt-3">{{ stats.pending or 0 }}</p>
+      <p class="text-xs text-red-300 mt-1">Awaiting attention</p>
+    </div>
+
+    <div class="stat-card p-4">
+      <p class="text-xs admin-muted font-semibold">IN PROGRESS</p>
+      <p class="text-3xl font-bold text-amber-400 mt-3">{{ stats.in_progress or 0 }}</p>
+      <p class="text-xs text-amber-300 mt-1">Currently being fixed</p>
+    </div>
+
+    <div class="stat-card p-4">
+      <p class="text-xs admin-muted font-semibold">RESOLVED</p>
+      <p class="text-3xl font-bold text-emerald-400 mt-3">{{ stats.resolved or 0 }}</p>
+      <p class="text-xs text-emerald-300 mt-1">Successfully completed</p>
+    </div>
+
+  </div>
+
+  <!-- FILTERS -->
+  <div class="admin-card p-5">
+    <h2 class="text-white font-semibold mb-4">⚙️ Filter Issues</h2>
+
+    <form method="GET" action="{{ url_for('admin_dashboard') }}"
+          class="flex flex-wrap gap-3 items-center">
+
+      <select name="status" class="admin-input px-3 py-2 text-sm flex-1 min-w-36">
+        <option value="">All Statuses</option>
+        {% for s in ALL_STATUSES %}
+        <option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="building" class="admin-input px-3 py-2 text-sm flex-1 min-w-36">
+        <option value="">All Buildings</option>
+        {% for b in ALL_BUILDINGS %}
+        <option value="{{ b }}" {{ 'selected' if filters.building == b }}>{{ b }}</option>
+        {% endfor %}
+      </select>
+
+      <label class="flex items-center gap-2 text-sm admin-muted cursor-pointer">
+        <input type="checkbox" name="priority_only" value="1"
+               {{ 'checked' if filters.priority_only }}>
+        High priority only
+      </label>
+
+      <button type="submit" class="admin-button px-5 py-2 text-sm font-semibold">
+        Apply Filters
+      </button>
+
+      <a href="{{ url_for('admin_dashboard') }}"
+         class="px-4 py-2 border border-slate-700 text-slate-300 text-sm rounded-lg hover:bg-slate-800">
+        Reset
+      </a>
+    </form>
+  </div>
+
+  <!-- REPORTED ISSUES -->
+  <div>
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-white">Reported Issues</h2>
+        <p class="text-xs admin-muted mt-1">Review reports and manage their progress.</p>
+      </div>
+
+      <span class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+        {{ issues|length }} shown
+      </span>
+    </div>
+
+    <div class="space-y-4">
+
+      {% for issue in issues %}
+
+      <div class="issue-card p-4 sm:p-5">
+
+        <div class="flex flex-col lg:flex-row gap-4">
+
+          <!-- IMAGE -->
+          {% if issue.before_image %}
+          <img src="{{ url_for('static', filename=issue.before_image) }}"
+               alt="Issue photo"
+               class="w-full lg:w-40 h-36 object-cover rounded-xl shrink-0 border border-slate-700">
+          {% else %}
+          <div class="w-full lg:w-40 h-36 bg-[#0b0b18] border border-slate-700 rounded-xl flex flex-col items-center justify-center text-slate-500 shrink-0">
+            <span class="text-3xl">📷</span>
+            <span class="text-xs mt-2">No image uploaded</span>
+          </div>
+          {% endif %}
+
+          <div class="flex-1 min-w-0">
+
+            <!-- TITLE AND DETAILS -->
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+
+              <div class="min-w-0">
+                <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
+                   class="font-bold text-white text-base hover:text-violet-300 transition">
+                  {{ issue.title }}
+                </a>
+
+                <div class="flex flex-wrap gap-x-3 gap-y-2 mt-2 text-xs admin-muted">
+                  <span>📍 {{ issue.building_name }}{% if issue.room_number %} · {{ issue.room_number }}{% endif %}</span>
+                  <span>🏷️ {{ issue.category }}</span>
+                  <span>👤 {{ issue.reporter_name }}</span>
+                  <span>▲ {{ issue.upvote_count }} upvotes</span>
+                </div>
+              </div>
+
+              {% if issue.status == 'Pending' %}
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 border border-red-500/20 text-red-400">● Pending</span>
+              {% elif issue.status == 'In Progress' %}
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 border border-amber-500/20 text-amber-400">● In Progress</span>
+              {% else %}
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">● Resolved</span>
+              {% endif %}
+
+            </div>
+
+            {% if issue.upvote_count >= 3 and issue.status != 'Resolved' %}
+            <div class="inline-flex items-center gap-2 mt-3 px-2.5 py-1 rounded-md bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold">
+              🔥 HIGH PRIORITY
+            </div>
+            {% endif %}
+
+            <p class="issue-description text-sm mt-3 leading-relaxed">
+              {{ issue.description }}
+            </p>
+
+            <!-- ADMIN UPDATE FORM -->
+            <div class="mt-5 pt-4 border-t admin-divider">
+
+              <p class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-3">
+                Manage this issue
+              </p>
+
+              <form method="POST"
+                    action="{{ url_for('admin_update_issue', issue_id=issue.issue_id) }}"
+                    enctype="multipart/form-data"
+                    class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+
+                <div>
+                  <label class="admin-label">Update Status</label>
+                  <select name="status" class="admin-input px-3 py-2 text-sm">
+                    {% for s in ALL_STATUSES %}
+                    <option value="{{ s }}" {{ 'selected' if issue.status == s }}>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="admin-label">Admin Remark</label>
+                  <input type="text"
+                         name="admin_remark"
+                         value="{{ issue.admin_remark or '' }}"
+                         placeholder="Add an update..."
+                         class="admin-input px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                  <label class="admin-label">After-fix Photo</label>
+                  <input type="file"
+                         name="after_photo"
+                         accept="image/*"
+                         class="admin-file w-full text-xs">
+                </div>
+
+                <div class="md:col-span-4">
+                  <button type="submit" class="admin-button px-5 py-2 text-sm font-semibold">
+                    Save Changes →
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {% else %}
+
+      <div class="admin-card text-center py-16">
+        <div class="text-5xl mb-4">✨</div>
+        <h3 class="text-white font-semibold">No issues found</h3>
+        <p class="text-sm admin-muted mt-2">No issues match your selected filters.</p>
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="inline-block mt-4 text-violet-400 text-sm font-semibold">
+          Clear filters
+        </a>
+      </div>
+
+      {% endfor %}
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,137 +1,545 @@
+
 {% extends "base.html" %}
+
 {% block title %}{{ issue.title }} - FixMyCampus{% endblock %}
+
 {% block content %}
 
-<a href="{{ url_for('dashboard') }}" class="text-sm text-slate-500 hover:text-brand-600 mb-4 inline-flex items-center gap-1">
-  ← Back to Dashboard
-</a>
+<div class="max-w-7xl mx-auto space-y-7 page-enter">
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2">
+    <!-- TOP NAVIGATION -->
+    <div class="flex items-center justify-between gap-4">
+        <a href="{{ url_for('dashboard') }}"
+           class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-violet-400 transition group">
+            <span class="group-hover:-translate-x-1 transition-transform">←</span>
+            Back to Campus Feed
+        </a>
 
-  <!-- Main column -->
-  <div class="lg:col-span-2 space-y-6">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="grid grid-cols-1 sm:grid-cols-2">
-        <div>
-          <p class="text-xs font-semibold text-slate-400 uppercase px-4 pt-4">Before</p>
-          {% if issue.before_image %}
-          <img src="{{ url_for('static', filename=issue.before_image) }}" class="w-full h-56 object-cover p-4 pt-2">
-          {% else %}
-          <div class="h-56 m-4 mt-2 bg-slate-100 rounded-lg flex items-center justify-center text-slate-300 text-4xl">📷</div>
-          {% endif %}
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-400 uppercase px-4 pt-4">After Fix</p>
-          {% if issue.after_image %}
-          <img src="{{ url_for('static', filename=issue.after_image) }}" class="w-full h-56 object-cover p-4 pt-2">
-          {% else %}
-          <div class="h-56 m-4 mt-2 bg-slate-100 rounded-lg flex items-center justify-center text-slate-300 text-sm">
-            Not resolved yet
-          </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="p-6 pt-2">
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <h1 class="text-xl font-bold text-slate-800">{{ issue.title }}</h1>
-          {% if issue.status == 'Pending' %}
-          <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Pending</span>
-          {% elif issue.status == 'In Progress' %}
-          <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">In Progress</span>
-          {% else %}
-          <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Resolved</span>
-          {% endif %}
-        </div>
-
-        <div class="flex flex-wrap gap-2 text-xs text-slate-500 mb-4">
-          <span class="bg-slate-100 px-2 py-1 rounded-md">📍 {{ issue.building_name }}{% if issue.room_number %} · {{ issue.room_number }}{% endif %}</span>
-          <span class="bg-slate-100 px-2 py-1 rounded-md">🏷️ {{ issue.category }}</span>
-          <span class="bg-slate-100 px-2 py-1 rounded-md">👤 {{ issue.reporter_name }}</span>
-          <span class="bg-slate-100 px-2 py-1 rounded-md">🗓️ {{ issue.created_at[:16] }}</span>
-        </div>
-
-        <p class="text-slate-700 leading-relaxed whitespace-pre-line">{{ issue.description }}</p>
-
-        {% if issue.admin_remark %}
-        <div class="mt-4 rounded-lg bg-brand-50 border border-brand-100 p-4">
-          <p class="text-xs font-semibold text-brand-700 uppercase mb-1">Admin Remark</p>
-          <p class="text-sm text-brand-900">{{ issue.admin_remark }}</p>
-        </div>
-        {% endif %}
-
-        <div class="mt-5 flex items-center gap-3">
-          <button type="button" data-issue-id="{{ issue.issue_id }}"
-                  class="upvote-btn flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border transition
-                         {{ 'bg-brand-600 text-white border-brand-600' if issue.user_has_upvoted else 'bg-white text-slate-600 border-slate-300 hover:border-brand-400 hover:text-brand-600' }}">
-            <span class="upvote-arrow">▲</span>
-            <span class="upvote-count">{{ issue.upvote_count }}</span>
-            <span>Upvote</span>
-          </button>
-        </div>
-      </div>
+        <span class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-slate-400 font-medium">
+            ISSUE #{{ issue.issue_id }}
+        </span>
     </div>
 
-    <!-- Comments -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-      <h2 class="font-semibold text-slate-800 mb-4">Comments ({{ comments|length }})</h2>
 
-      <div class="space-y-4 mb-5">
-        {% for c in comments %}
-        <div class="flex gap-3">
-          <div class="w-8 h-8 shrink-0 rounded-full bg-brand-100 text-brand-700 font-semibold flex items-center justify-center text-sm">
-            {{ c.commenter_name[0]|upper }}
-          </div>
-          <div class="bg-slate-50 rounded-lg px-3 py-2 flex-1">
-            <div class="flex items-baseline gap-2">
-              <p class="text-sm font-semibold text-slate-700">{{ c.commenter_name }}</p>
-              <p class="text-xs text-slate-400">{{ c.created_at[:16] }}</p>
-            </div>
-            <p class="text-sm text-slate-600 mt-0.5">{{ c.message }}</p>
-          </div>
-        </div>
-        {% else %}
-        <p class="text-sm text-slate-400">No comments yet. Be the first to add one.</p>
-        {% endfor %}
-      </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-      <form method="POST" action="{{ url_for('issue_detail', issue_id=issue.issue_id) }}" class="flex gap-2">
-        <input type="text" name="message" required placeholder="Add a comment..."
-               class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-          Post
-        </button>
-      </form>
+        <!-- MAIN COLUMN -->
+        <main class="lg:col-span-2 space-y-6">
+
+            <!-- ISSUE OVERVIEW -->
+            <section class="panel overflow-hidden rounded-3xl">
+
+                <!-- IMAGE GALLERY -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-800">
+
+                    <!-- BEFORE -->
+                    <div class="relative bg-[#0c101c] p-4">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400">01 / Original</p>
+                                <h3 class="text-sm font-semibold text-white mt-1">Before</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">Reported condition</span>
+                        </div>
+
+                        {% if issue.before_image %}
+                        <a href="{{ url_for('static', filename=issue.before_image) }}" target="_blank" rel="noopener noreferrer">
+                            <img
+                                src="{{ url_for('static', filename=issue.before_image) }}"
+                                alt="Original issue"
+                                class="w-full h-64 object-cover rounded-2xl border border-white/10 hover:opacity-90 transition"
+                            >
+                        </a>
+                        {% else %}
+                        <div class="h-64 rounded-2xl bg-slate-900 border border-white/5 flex flex-col items-center justify-center gap-3">
+                            <span class="text-4xl opacity-50">◈</span>
+                            <p class="text-sm text-slate-500">No original image uploaded</p>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- AFTER -->
+                    <div class="relative bg-[#0c101c] p-4">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400">02 / Resolution</p>
+                                <h3 class="text-sm font-semibold text-white mt-1">After Fix</h3>
+                            </div>
+
+                            {% if issue.after_image %}
+                            <span class="text-xs text-emerald-400">Updated</span>
+                            {% else %}
+                            <span class="text-xs text-slate-500">Not available</span>
+                            {% endif %}
+                        </div>
+
+                        {% if issue.after_image %}
+                        <a href="{{ url_for('static', filename=issue.after_image) }}" target="_blank" rel="noopener noreferrer">
+                            <img
+                                src="{{ url_for('static', filename=issue.after_image) }}"
+                                alt="Updated issue after resolution"
+                                class="w-full h-64 object-cover rounded-2xl border border-white/10 hover:opacity-90 transition"
+                            >
+                        </a>
+                        {% else %}
+                        <div class="h-64 rounded-2xl bg-slate-900 border border-white/5 flex flex-col items-center justify-center gap-3">
+                            <span class="text-4xl opacity-50">🛠️</span>
+                            <p class="text-sm text-slate-500">Awaiting resolution</p>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ISSUE INFORMATION -->
+                <div class="p-6 sm:p-8">
+
+                    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+
+                        <div class="flex-1 min-w-0">
+
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-violet-500/10 border border-violet-500/20 text-violet-300 text-[10px] uppercase tracking-widest font-bold mb-4">
+                                <span>◈</span>
+                                {{ issue.category }}
+                            </div>
+
+                            <h1 class="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                                {{ issue.title }}
+                            </h1>
+
+                        </div>
+
+
+                        <!-- STATUS BADGE -->
+                        {% if issue.status == 'Pending' %}
+                        <span class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-300 border border-rose-500/20">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                            Pending
+                        </span>
+
+                        {% elif issue.status == 'In Progress' %}
+                        <span class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            In Progress
+                        </span>
+
+                        {% else %}
+                        <span class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            {{ issue.status }}
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- METADATA -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7">
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.035] border border-white/5">
+                            <span class="text-lg text-violet-400">⌖</span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] uppercase tracking-wider text-slate-500">Location</p>
+                                <p class="text-xs text-slate-200 font-medium mt-1 truncate">
+                                    {{ issue.building_name }}{% if issue.room_number %} · {{ issue.room_number }}{% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.035] border border-white/5">
+                            <span class="text-lg text-violet-400">◈</span>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-500">Category</p>
+                                <p class="text-xs text-slate-200 font-medium mt-1">{{ issue.category }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.035] border border-white/5">
+                            <span class="text-lg text-violet-400">♙</span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] uppercase tracking-wider text-slate-500">Reported by</p>
+                                <p class="text-xs text-slate-200 font-medium mt-1 truncate">{{ issue.reporter_name }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.035] border border-white/5">
+                            <span class="text-lg text-violet-400">◷</span>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-500">Date reported</p>
+                                <p class="text-xs text-slate-200 font-medium mt-1">
+                                    {{ issue.created_at[:16] if issue.created_at else 'Not available' }}
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="border-t border-white/5 pt-7">
+
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-1 h-5 rounded-full bg-violet-500"></span>
+                            <h2 class="text-base font-bold text-white">Issue Description</h2>
+                        </div>
+
+                        <p class="text-sm text-slate-400 leading-7 whitespace-pre-line">
+                            {{ issue.description }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- ADMIN UPDATE -->
+                    {% if issue.admin_remark %}
+                    <div class="mt-7 p-5 rounded-2xl bg-violet-500/[0.08] border border-violet-500/20">
+
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-violet-500/15 flex items-center justify-center text-violet-300">
+                                ✦
+                            </div>
+
+                            <div>
+                                <p class="text-sm font-bold text-violet-200">Official Admin Update</p>
+                                <p class="text-[10px] text-violet-400/70 mt-0.5">Campus administration</p>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            {{ issue.admin_remark }}
+                        </p>
+
+                    </div>
+                    {% endif %}
+
+
+                    <!-- UPVOTE AREA -->
+                    <div class="mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Does this need attention?</h3>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Support this report by adding your vote.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            data-issue-id="{{ issue.issue_id }}"
+                            aria-label="Upvote this issue"
+                            aria-pressed="{{ 'true' if issue.user_has_upvoted else 'false' }}"
+                            class="upvote-btn inline-flex items-center justify-center gap-3 px-6 py-3 rounded-xl text-sm font-bold transition-all duration-200 border hover:-translate-y-0.5
+                            {{ 'bg-violet-600 text-white border-violet-500 shadow-lg shadow-violet-900/30' if issue.user_has_upvoted else 'bg-white/5 text-slate-300 border-white/10 hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-violet-300' }}">
+
+                            <span class="upvote-arrow">▲</span>
+                            <span class="upvote-count tabular-nums">{{ issue.upvote_count or 0 }}</span>
+                            <span>Upvote this issue</span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- DISCUSSION -->
+            <section class="panel rounded-3xl p-6 sm:p-8">
+
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1 h-5 rounded-full bg-cyan-400"></span>
+                            <h2 class="text-lg font-bold text-white">Community Discussion</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">
+                            Share updates and keep everyone informed.
+                        </p>
+                    </div>
+
+                    <span class="px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-bold">
+                        {{ comments|length }} Comments
+                    </span>
+
+                </div>
+
+
+                <!-- COMMENT LIST -->
+                <div class="space-y-6 mb-8">
+
+                    {% for c in comments %}
+
+                    <div class="flex gap-3 group">
+
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow-lg shadow-violet-900/20">
+                            {{ (c.commenter_name or '?')[0]|upper }}
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <p class="text-sm font-bold text-white">{{ c.commenter_name }}</p>
+                                <span class="text-slate-600 text-xs">•</span>
+                                <p class="text-xs text-slate-500">
+                                    {{ c.created_at[:16] if c.created_at else '' }}
+                                </p>
+                            </div>
+
+                            <div class="inline-block max-w-full bg-white/[0.035] border border-white/5 rounded-xl rounded-tl-sm px-4 py-3 group-hover:border-violet-500/20 transition">
+                                <p class="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                                    {{ c.message }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="py-12 text-center rounded-2xl border border-dashed border-white/10">
+
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/10 flex items-center justify-center text-2xl mb-4">
+                            💬
+                        </div>
+
+                        <p class="text-sm font-bold text-slate-300">No discussion yet</p>
+
+                        <p class="text-xs text-slate-500 mt-2">
+                            Be the first to share an update.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- COMMENT FORM -->
+                <form
+                    method="POST"
+                    action="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
+                    class="border-t border-white/5 pt-6">
+
+                    <label class="block text-sm font-semibold text-white mb-3">
+                        Add to the discussion
+                    </label>
+
+                    <textarea
+                        name="message"
+                        required
+                        maxlength="1000"
+                        rows="3"
+                        placeholder="Write a comment or share an update..."
+                        class="w-full resize-y min-h-24 bg-[#090d18] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 transition"
+                    ></textarea>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
+                        <p class="text-[10px] text-slate-600">Maximum 1000 characters.</p>
+
+                        <button
+                            type="submit"
+                            class="primary-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold">
+                            Post Comment
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+
+        <!-- SIDEBAR -->
+        <aside class="space-y-5">
+
+            <!-- STATUS TIMELINE -->
+            <section class="panel rounded-3xl p-6">
+
+                <div class="mb-7">
+                    <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-violet-400 mb-2">
+                        Issue tracking
+                    </p>
+
+                    <h3 class="text-lg font-bold text-white">Progress Timeline</h3>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        Follow the current status.
+                    </p>
+                </div>
+
+
+                <div class="relative space-y-7">
+
+                    <!-- REPORTED -->
+                    <div class="flex gap-4 relative">
+
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 text-xs z-10">
+                            ✓
+                        </div>
+
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white">Issue Reported</p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                {{ issue.created_at[:10] if issue.created_at else 'Date unavailable' }}
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- IN PROGRESS -->
+                    <div class="flex gap-4 relative">
+
+                        {% if issue.status in ['In Progress', 'Resolved'] %}
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 text-xs z-10">
+                            ✓
+                        </div>
+                        {% else %}
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-xs z-10">
+                            02
+                        </div>
+                        {% endif %}
+
+                        <div class="pt-1">
+                            <p class="text-sm font-bold {{ 'text-white' if issue.status in ['In Progress', 'Resolved'] else 'text-slate-400' }}">
+                                Work In Progress
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                {% if issue.status in ['In Progress', 'Resolved'] %}
+                                The issue is being addressed.
+                                {% else %}
+                                Awaiting action from administration.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- RESOLVED -->
+                    <div class="flex gap-4">
+
+                        {% if issue.status == 'Resolved' %}
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 text-xs z-10">
+                            ✓
+                        </div>
+                        {% else %}
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-xs z-10">
+                            03
+                        </div>
+                        {% endif %}
+
+                        <div class="pt-1">
+                            <p class="text-sm font-bold {{ 'text-emerald-400' if issue.status == 'Resolved' else 'text-slate-400' }}">
+                                Successfully Resolved
+                            </p>
+
+                            <p class="text-xs text-slate-500 mt-1">
+                                {% if issue.status == 'Resolved' %}
+                                    {% if issue.resolved_at %}
+                                    {{ issue.resolved_at[:10] }}
+                                    {% else %}
+                                    Marked as resolved
+                                    {% endif %}
+                                {% else %}
+                                Waiting for completion.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ISSUE SUMMARY -->
+            <section class="panel rounded-3xl p-6">
+
+                <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-violet-400 mb-4">
+                    At a glance
+                </p>
+
+                <div class="space-y-4">
+
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs text-slate-500">Issue ID</span>
+                        <span class="text-xs font-semibold text-slate-300">#{{ issue.issue_id }}</span>
+                    </div>
+
+                    <div class="h-px bg-white/5"></div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs text-slate-500">Category</span>
+                        <span class="text-xs font-semibold text-slate-300">{{ issue.category }}</span>
+                    </div>
+
+                    <div class="h-px bg-white/5"></div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs text-slate-500">Community support</span>
+                        <span class="text-xs font-semibold text-violet-300">{{ issue.upvote_count or 0 }} votes</span>
+                    </div>
+
+                    <div class="h-px bg-white/5"></div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs text-slate-500">Discussion</span>
+                        <span class="text-xs font-semibold text-slate-300">{{ comments|length }} comments</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- COMMUNITY CTA -->
+            <section class="relative overflow-hidden rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/60 to-[#101827] p-6">
+
+                <div class="absolute -right-10 -top-10 w-36 h-36 bg-violet-500/20 blur-3xl rounded-full"></div>
+
+                <div class="relative">
+                    <div class="w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-500/20 flex items-center justify-center text-xl mb-5">
+                        ✦
+                    </div>
+
+                    <h3 class="text-lg font-bold text-white">
+                        Better campus starts with us.
+                    </h3>
+
+                    <p class="text-xs text-slate-400 leading-relaxed mt-3">
+                        Every report and every vote makes a difference. Help build a campus where problems don't go unnoticed.
+                    </p>
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="inline-flex items-center gap-2 text-xs font-bold text-violet-300 hover:text-white mt-5 transition">
+                        Explore campus issues →
+                    </a>
+                </div>
+
+            </section>
+
+        </aside>
+
     </div>
-  </div>
 
-  <!-- Sidebar -->
-  <div class="space-y-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-      <h3 class="text-sm font-semibold text-slate-800 mb-3">Status Timeline</h3>
-      <ul class="space-y-3 text-sm">
-        <li class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-          <span class="text-slate-600">Reported on {{ issue.created_at[:10] }}</span>
-        </li>
-        {% if issue.status in ['In Progress', 'Resolved'] %}
-        <li class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-          <span class="text-slate-600">In Progress</span>
-        </li>
-        {% endif %}
-        {% if issue.status == 'Resolved' %}
-        <li class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span class="text-slate-600">Resolved {% if issue.resolved_at %}on {{ issue.resolved_at[:10] }}{% endif %}</span>
-        </li>
-        {% endif %}
-      </ul>
-    </div>
-  </div>
 </div>
 
 {% endblock %}
+
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/upvote.js') }}"></script>

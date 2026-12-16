@@ -1,37 +1,220 @@
+
 {% extends "base.html" %}
 {% block title %}Login - FixMyCampus{% endblock %}
+
 {% block content %}
-<div class="max-w-md mx-auto mt-10 bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-  <div class="text-center mb-6">
-    <span class="text-4xl">🛠️</span>
-    <h1 class="text-2xl font-bold text-slate-800 mt-2">Welcome back</h1>
-    <p class="text-slate-500 text-sm mt-1">Log in to report and track campus issues.</p>
+
+<style>
+  .login-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(145deg, #151525, #10101c);
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    border-radius: 22px;
+    padding: 38px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35),
+                0 0 40px rgba(124, 58, 237, 0.08);
+  }
+
+  .login-logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    font-size: 30px;
+    box-shadow: 0 8px 30px rgba(124, 58, 237, 0.3);
+  }
+
+  .login-heading {
+    color: #f8fafc;
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+
+  .login-subtitle {
+    color: #9292a8;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .login-label {
+    display: block;
+    color: #d4d4e2;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+  }
+
+  .login-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0d0d19;
+    border: 1px solid #303047;
+    color: #f8fafc;
+    border-radius: 11px;
+    padding: 13px 15px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .login-input::placeholder {
+    color: #66667d;
+  }
+
+  .login-input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.13);
+    background: #11111f;
+  }
+
+  .login-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #7c3aed, #6366f1);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+  }
+
+  .login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+    filter: brightness(1.1);
+  }
+
+  .login-footer {
+    color: #9292a8;
+    font-size: 13px;
+  }
+
+  .login-footer a {
+    color: #a78bfa;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .login-footer a:hover {
+    color: #c4b5fd;
+    text-decoration: underline;
+  }
+
+  .demo-box {
+    background: rgba(139, 92, 246, 0.07);
+    border: 1px solid rgba(139, 92, 246, 0.17);
+    border-radius: 11px;
+    padding: 14px;
+    color: #9292a8;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .demo-box strong {
+    color: #c4b5fd;
+  }
+
+  @media (max-width: 480px) {
+    .login-card {
+      padding: 28px 22px;
+    }
+  }
+</style>
+
+<div class="login-wrapper">
+
+  <div class="login-card">
+
+    <div class="text-center mb-8">
+
+      <div class="login-logo">
+        🛠️
+      </div>
+
+      <h1 class="login-heading">
+        Welcome back
+      </h1>
+
+      <p class="login-subtitle">
+        Your campus. Your voice. Your impact.
+      </p>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('login') }}"
+          class="space-y-5">
+
+      <div>
+        <label class="login-label">
+          College Email
+        </label>
+
+        <input
+          type="email"
+          name="college_email"
+          required
+          placeholder="you@college.edu.in"
+          autocomplete="email"
+          class="login-input">
+      </div>
+
+      <div>
+        <label class="login-label">
+          Password
+        </label>
+
+        <input
+          type="password"
+          name="password"
+          required
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          class="login-input">
+      </div>
+
+      <button type="submit" class="login-button">
+        Log In →
+      </button>
+
+    </form>
+
+    <div class="text-center mt-7">
+      <p class="login-footer">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">
+          Register here
+        </a>
+      </p>
+    </div>
+
+    <div class="demo-box mt-7">
+      <strong>✦ Demo credentials</strong>
+      <p class="mt-1">
+        Demo account details are printed in your terminal after running
+        <code>python seed.py</code>.
+      </p>
+    </div>
+
   </div>
 
-  <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">College Email</label>
-      <input type="email" name="college_email" required placeholder="you@college.edu.in"
-             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-      <input type="password" name="password" required placeholder="••••••••"
-             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-    </div>
-    <button type="submit"
-            class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition">
-      Log In
-    </button>
-  </form>
-
-  <p class="text-center text-sm text-slate-500 mt-6">
-    Don't have an account?
-    <a href="{{ url_for('register') }}" class="text-brand-600 font-medium hover:underline">Register here</a>
-  </p>
-
-  <div class="mt-6 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-500">
-    <strong>Demo credentials</strong> are printed to the terminal after running <code>python seed.py</code>.
-  </div>
 </div>
+
 {% endblock %}

@@ -1,40 +1,201 @@
+
 {% extends "base.html" %}
 {% block title %}My Issues - FixMyCampus{% endblock %}
+
 {% block content %}
 
-<h1 class="text-2xl font-bold text-slate-800 mb-1">My Issues</h1>
-<p class="text-slate-500 text-sm mb-6">Issues you've reported, and ones you've upvoted.</p>
+<style>
+.my-issues-page {
+  color: #e2e8f0;
+}
 
-<section class="mb-10">
-  <h2 class="text-lg font-semibold text-slate-700 mb-3">📝 Reported by Me ({{ reported|length }})</h2>
-  {% if reported %}
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {% for issue in reported %}
-      {% include "_issue_card.html" %}
-    {% endfor %}
-  </div>
-  {% else %}
-  <div class="text-center py-10 bg-white rounded-xl border border-dashed border-slate-300">
-    <p class="text-slate-500 text-sm">You haven't reported any issues yet.</p>
-    <a href="{{ url_for('report_issue') }}" class="text-brand-600 text-sm hover:underline">Report one now</a>
-  </div>
-  {% endif %}
-</section>
+.my-issues-heading {
+  color: #f8fafc;
+}
 
-<section>
-  <h2 class="text-lg font-semibold text-slate-700 mb-3">👍 Upvoted by Me ({{ upvoted|length }})</h2>
-  {% if upvoted %}
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {% for issue in upvoted %}
-      {% include "_issue_card.html" %}
-    {% endfor %}
+.my-issues-muted {
+  color: #9292a8;
+}
+
+.my-issues-section {
+  background: #11111f;
+  border: 1px solid #292940;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.my-issues-empty {
+  background: #0d0d19;
+  border: 1px dashed #393950;
+  border-radius: 13px;
+  padding: 38px 20px;
+  text-align: center;
+}
+
+.my-issues-empty p {
+  color: #9292a8;
+}
+
+.my-issues-empty a {
+  color: #a78bfa;
+  font-weight: 600;
+}
+
+.my-issues-empty a:hover {
+  color: #c4b5fd;
+  text-decoration: underline;
+}
+
+/* Style the existing shared issue card */
+.my-issues-page .issue-card,
+.my-issues-page article {
+  background: #11111f;
+  border-color: #292940;
+  color: #e2e8f0;
+}
+
+/* Keep nested issue text readable */
+.my-issues-page .issue-card h2,
+.my-issues-page .issue-card h3,
+.my-issues-page .issue-card h4,
+.my-issues-page article h2,
+.my-issues-page article h3,
+.my-issues-page article h4 {
+  color: #f8fafc;
+}
+
+.my-issues-page .issue-card p,
+.my-issues-page article p {
+  color: #a1a1b5;
+}
+
+.my-issues-page .issue-card a,
+.my-issues-page article a {
+  color: #c4b5fd;
+}
+
+.my-issues-page .issue-card a:hover,
+.my-issues-page article a:hover {
+  color: #ddd6fe;
+}
+
+.my-issues-page .issue-card button,
+.my-issues-page article button {
+  transition: .2s ease;
+}
+
+@media(max-width:640px) {
+  .my-issues-section {
+    padding: 14px;
+  }
+}
+</style>
+
+<div class="my-issues-page space-y-8">
+
+  <!-- HEADER -->
+  <div class="flex items-center gap-3">
+    <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-400/20 flex items-center justify-center text-2xl">
+      📋
+    </div>
+
+    <div>
+      <h1 class="text-2xl font-bold my-issues-heading">
+        My Issues
+      </h1>
+
+      <p class="text-sm my-issues-muted mt-1">
+        Track the issues you've reported and supported.
+      </p>
+    </div>
   </div>
-  {% else %}
-  <div class="text-center py-10 bg-white rounded-xl border border-dashed border-slate-300">
-    <p class="text-slate-500 text-sm">You haven't upvoted any issues yet.</p>
-  </div>
-  {% endif %}
-</section>
+
+  <!-- REPORTED BY ME -->
+  <section class="my-issues-section">
+
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-lg font-bold my-issues-heading">
+          📝 Reported by Me
+        </h2>
+        <p class="text-xs my-issues-muted mt-1">
+          Issues you've submitted to campus administration.
+        </p>
+      </div>
+
+      <span class="px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/20 text-violet-300 text-xs font-bold">
+        {{ reported|length }}
+      </span>
+    </div>
+
+    {% if reported %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for issue in reported %}
+        {% include "_issue_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% else %}
+
+    <div class="my-issues-empty">
+      <div class="text-4xl mb-3">📝</div>
+      <h3 class="text-white font-semibold">No reports yet</h3>
+      <p class="text-sm mt-2">
+        You haven't reported any campus issues yet.
+      </p>
+
+      <a href="{{ url_for('report_issue') }}"
+         class="inline-block mt-4 text-sm">
+        + Report your first issue
+      </a>
+    </div>
+
+    {% endif %}
+
+  </section>
+
+  <!-- UPVOTED BY ME -->
+  <section class="my-issues-section">
+
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-lg font-bold my-issues-heading">
+          👍 Upvoted by Me
+        </h2>
+        <p class="text-xs my-issues-muted mt-1">
+          Issues you've supported in the campus community.
+        </p>
+      </div>
+
+      <span class="px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-bold">
+        {{ upvoted|length }}
+      </span>
+    </div>
+
+    {% if upvoted %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for issue in upvoted %}
+        {% include "_issue_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% else %}
+
+    <div class="my-issues-empty">
+      <div class="text-4xl mb-3">👍</div>
+      <h3 class="text-white font-semibold">Nothing upvoted yet</h3>
+      <p class="text-sm mt-2">
+        Issues you support will appear here.
+      </p>
+    </div>
+
+    {% endif %}
+
+  </section>
+
+</div>
 
 {% endblock %}
 
