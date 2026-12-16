@@ -44,6 +44,21 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 
 # ==================================================
+# DATABASE INITIALIZATION
+# Runs when Flask starts, including under Gunicorn.
+# ==================================================
+
+def initialize_database():
+    init_db()
+
+    conn = get_db_connection()
+    try:
+        ensure_map_columns(conn)
+    finally:
+        conn.close()
+
+
+# ==================================================
 # CURRENT USER TEMPLATE CONTEXT
 # ==================================================
 
@@ -1108,18 +1123,15 @@ def admin_update_issue(issue_id):
 
 
 # ==================================================
-# START APPLICATION
+# INITIALIZE DATABASE ON APP STARTUP
+# ==================================================
+
+initialize_database()
+
+
+# ==================================================
+# START LOCAL DEVELOPMENT SERVER
 # ==================================================
 
 if __name__ == "__main__":
-
-    init_db()
-
-    conn = get_db_connection()
-
-    try:
-        ensure_map_columns(conn)
-    finally:
-        conn.close()
-
     app.run(debug=True)
