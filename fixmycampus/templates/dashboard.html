@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - FixMyCampus{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Campus Issue Feed</h1>
+  <p class="text-slate-500 text-sm mt-1">See what's broken, what's being fixed, and what's done.</p>
+</div>
+
+<!-- ===================== STATS CARDS ===================== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs text-slate-500 font-medium">Total Issues</p>
+    <p class="text-2xl font-bold text-slate-800 mt-1">{{ stats.total or 0 }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs text-red-500 font-medium">Pending</p>
+    <p class="text-2xl font-bold text-red-600 mt-1">{{ stats.pending or 0 }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs text-amber-500 font-medium">In Progress</p>
+    <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.in_progress or 0 }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs text-emerald-500 font-medium">Resolved</p>
+    <p class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.resolved or 0 }}</p>
+  </div>
+</div>
+
+<!-- ===================== SEARCH + FILTERS ===================== -->
+<form method="GET" action="{{ url_for('dashboard') }}"
+      class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+  <input type="text" name="search" value="{{ filters.search }}" placeholder="Search issues..."
+         class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+
+  <select name="building" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+    <option value="">All Buildings</option>
+    {% for b in ALL_BUILDINGS %}
+    <option value="{{ b }}" {{ 'selected' if filters.building == b }}>{{ b }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="category" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+    <option value="">All Categories</option>
+    {% for c in ALL_CATEGORIES %}
+    <option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+    <option value="">All Statuses</option>
+    {% for s in ALL_STATUSES %}
+    <option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+
+  <div class="md:col-span-5 flex flex-wrap items-center gap-3 justify-between">
+    <div class="flex gap-2 text-sm">
+      <span class="text-slate-500 self-center">Sort:</span>
+      <a href="{{ url_for('dashboard', search=filters.search, building=filters.building, category=filters.category, status=filters.status, sort='newest') }}"
+         class="px-3 py-1.5 rounded-lg border {{ 'bg-brand-600 text-white border-brand-600' if filters.sort != 'upvoted' else 'border-slate-300 text-slate-600' }}">
+        Newest
+      </a>
+      <a href="{{ url_for('dashboard', search=filters.search, building=filters.building, category=filters.category, status=filters.status, sort='upvoted') }}"
+         class="px-3 py-1.5 rounded-lg border {{ 'bg-brand-600 text-white border-brand-600' if filters.sort == 'upvoted' else 'border-slate-300 text-slate-600' }}">
+        Most Upvoted
+      </a>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg">
+        Apply Filters
+      </button>
+      <a href="{{ url_for('dashboard') }}" class="px-4 py-2 border border-slate-300 text-slate-600 text-sm font-semibold rounded-lg hover:bg-slate-50">
+        Reset
+      </a>
+    </div>
+  </div>
+</form>
+
+<!-- ===================== ISSUE GRID ===================== -->
+{% if issues %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for issue in issues %}
+    {% include "_issue_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 bg-white rounded-xl border border-dashed border-slate-300">
+  <p class="text-4xl mb-2">🔍</p>
+  <p class="text-slate-500 font-medium">No issues match your filters.</p>
+  <a href="{{ url_for('dashboard') }}" class="text-brand-600 text-sm hover:underline">Clear filters</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upvote.js') }}"></script>
+{% endblock %}

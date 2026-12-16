@@ -1,0 +1,49 @@
+{# Reusable issue card. Expects `issue` in context. #}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+  <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}" class="block">
+    {% if issue.before_image %}
+    <img src="{{ url_for('static', filename=issue.before_image) }}" alt="{{ issue.title }}"
+         class="w-full h-40 object-cover">
+    {% else %}
+    <div class="w-full h-40 bg-slate-100 flex items-center justify-center text-slate-300 text-4xl">
+      📷
+    </div>
+    {% endif %}
+  </a>
+
+  <div class="p-4 flex flex-col gap-2 flex-1">
+    <div class="flex items-start justify-between gap-2">
+      <a href="{{ url_for('issue_detail', issue_id=issue.issue_id) }}"
+         class="font-semibold text-slate-800 hover:text-brand-600 leading-snug">
+        {{ issue.title }}
+      </a>
+
+      {% if issue.status == 'Pending' %}
+      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Pending</span>
+      {% elif issue.status == 'In Progress' %}
+      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">In Progress</span>
+      {% else %}
+      <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Resolved</span>
+      {% endif %}
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 text-xs text-slate-500">
+      <span class="bg-slate-100 px-2 py-0.5 rounded-md">📍 {{ issue.building_name }}{% if issue.room_number %} · {{ issue.room_number }}{% endif %}</span>
+      <span class="bg-slate-100 px-2 py-0.5 rounded-md">🏷️ {{ issue.category }}</span>
+    </div>
+
+    <p class="text-sm text-slate-500 line-clamp-2">{{ issue.description }}</p>
+
+    <div class="mt-auto pt-3 flex items-center justify-between">
+      <span class="text-xs text-slate-400">by {{ issue.reporter_name }} &middot; {{ issue.created_at[:10] }}</span>
+
+      <button type="button"
+              data-issue-id="{{ issue.issue_id }}"
+              class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border transition
+                     {{ 'bg-brand-600 text-white border-brand-600' if issue.user_has_upvoted else 'bg-white text-slate-600 border-slate-300 hover:border-brand-400 hover:text-brand-600' }}">
+        <span class="upvote-arrow">▲</span>
+        <span class="upvote-count">{{ issue.upvote_count }}</span>
+      </button>
+    </div>
+  </div>
+</div>

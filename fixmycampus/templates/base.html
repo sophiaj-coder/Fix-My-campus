@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}FixMyCampus{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6',
+            600: '#2563eb', 700: '#1d4ed8',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  [x-cloak] { display: none !important; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex justify-between h-16 items-center">
+      <a href="{{ url_for('dashboard') }}" class="flex items-center gap-2 text-xl font-bold text-brand-700">
+        <span class="text-2xl">🛠️</span>
+        <span>FixMy<span class="text-slate-800">Campus</span></span>
+      </a>
+
+      {% if current_user %}
+      <div class="hidden md:flex items-center gap-1">
+        <a href="{{ url_for('dashboard') }}"
+           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'dashboard' else 'text-slate-600 hover:bg-slate-100' }}">
+          Dashboard
+        </a>
+        <a href="{{ url_for('report_issue') }}"
+           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'report_issue' else 'text-slate-600 hover:bg-slate-100' }}">
+          Report Issue
+        </a>
+        <a href="{{ url_for('my_issues') }}"
+           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'my_issues' else 'text-slate-600 hover:bg-slate-100' }}">
+          My Issues
+        </a>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="px-3 py-2 rounded-md text-sm font-medium {{ 'bg-amber-50 text-amber-700' if request.endpoint == 'admin_dashboard' else 'text-slate-600 hover:bg-slate-100' }}">
+          Admin
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-sm text-slate-500">
+          {{ current_user.full_name }}
+          {% if current_user.role == 'admin' %}
+          <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">ADMIN</span>
+          {% endif %}
+        </span>
+        <a href="{{ url_for('logout') }}"
+           class="text-sm font-medium text-slate-500 hover:text-red-600 px-3 py-2 rounded-md hover:bg-red-50">
+          Logout
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if current_user %}
+    <!-- mobile nav -->
+    <div class="md:hidden flex gap-1 pb-3 overflow-x-auto">
+      <a href="{{ url_for('dashboard') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'dashboard' else 'text-slate-600 bg-slate-100' }}">Dashboard</a>
+      <a href="{{ url_for('report_issue') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'report_issue' else 'text-slate-600 bg-slate-100' }}">Report Issue</a>
+      <a href="{{ url_for('my_issues') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-brand-50 text-brand-700' if request.endpoint == 'my_issues' else 'text-slate-600 bg-slate-100' }}">My Issues</a>
+      {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap {{ 'bg-amber-50 text-amber-700' if request.endpoint == 'admin_dashboard' else 'text-slate-600 bg-slate-100' }}">Admin</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ===================== FLASH MESSAGES ===================== -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 w-full mt-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="space-y-2">
+      {% for category, message in messages %}
+        <div class="rounded-lg px-4 py-3 text-sm font-medium flex items-start gap-2
+                    {{ 'bg-emerald-50 text-emerald-800 border border-emerald-200' if category == 'success'
+                       else 'bg-red-50 text-red-800 border border-red-200' }}">
+          <span>{{ '✅' if category == 'success' else '⚠️' }}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- ===================== PAGE CONTENT ===================== -->
+<main class="max-w-6xl mx-auto px-4 sm:px-6 w-full flex-1 py-6">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-xs text-slate-400 py-6">
+  FixMyCampus &middot; Campus Issue &amp; Maintenance Tracker &middot; Built with Flask + SQLite + Tailwind
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

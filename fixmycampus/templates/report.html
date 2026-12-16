@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Report Issue - FixMyCampus{% endblock %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold text-slate-800 mb-1">Report a Campus Issue</h1>
+  <p class="text-slate-500 text-sm mb-6">Give as much detail as you can so the admin team can act fast.</p>
+
+  <form method="POST" action="{{ url_for('report_issue') }}" enctype="multipart/form-data"
+        class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Issue Title</label>
+      <input type="text" name="title" required value="{{ form.get('title', '') }}"
+             placeholder="e.g. Broken ceiling fan in Room 204"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+        <select name="category" required id="category-select"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="" disabled {{ 'selected' if not form.get('category') }}>Select category</option>
+          {% for c in ALL_CATEGORIES %}
+          <option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Building</label>
+        <select name="building_name" required id="building-select"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="" disabled {{ 'selected' if not form.get('building_name') }}>Select building</option>
+          {% for b in ALL_BUILDINGS %}
+          <option value="{{ b }}" {{ 'selected' if form.get('building_name') == b }}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Dynamic notice: filled in by JS when a building is selected -->
+    <div id="open-issues-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-sm p-3"></div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Room / Location Number <span class="text-slate-400 font-normal">(optional)</span></label>
+      <input type="text" name="room_number" value="{{ form.get('room_number', '') }}" placeholder="e.g. 204, Block B"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+      <textarea name="description" required rows="4" placeholder="Describe the issue in detail..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">{{ form.get('description', '') }}</textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Photo <span class="text-slate-400 font-normal">(optional)</span></label>
+      <input type="file" name="photo" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+             class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:text-sm file:font-semibold hover:file:bg-brand-100">
+      <p class="text-xs text-slate-400 mt-1">Max 5 MB. PNG, JPG, GIF, or WEBP.</p>
+    </div>
+
+    <button type="submit"
+            class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition">
+      Submit Issue
+    </button>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const buildingSelect = document.getElementById('building-select');
+  const notice = document.getElementById('open-issues-notice');
+
+  async function checkOpenIssues() {
+    const building = buildingSelect.value;
+    if (!building) {
+      notice.classList.add('hidden');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/open-issues?building=${encodeURIComponent(building)}`);
+      const data = await res.json();
+      if (data.count > 0) {
+        const list = data.issues.map(i => `&bull; ${i.title} (${i.status})`).join('<br>');
+        notice.innerHTML = `⚠️ There ${data.count === 1 ? 'is' : 'are'} already <strong>${data.count}</strong> open issue${data.count === 1 ? '' : 's'} reported in <strong>${building}</strong>:<br>${list}`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    } catch (err) {
+      notice.classList.add('hidden');
+    }
+  }
+
+  buildingSelect.addEventListener('change', checkOpenIssues);
+  // Run once on load in case the building was pre-filled (e.g. after a validation error).
+  checkOpenIssues();
+</script>
+{% endblock %}

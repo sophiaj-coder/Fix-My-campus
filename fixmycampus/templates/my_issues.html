@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Issues - FixMyCampus{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold text-slate-800 mb-1">My Issues</h1>
+<p class="text-slate-500 text-sm mb-6">Issues you've reported, and ones you've upvoted.</p>
+
+<section class="mb-10">
+  <h2 class="text-lg font-semibold text-slate-700 mb-3">📝 Reported by Me ({{ reported|length }})</h2>
+  {% if reported %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for issue in reported %}
+      {% include "_issue_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-10 bg-white rounded-xl border border-dashed border-slate-300">
+    <p class="text-slate-500 text-sm">You haven't reported any issues yet.</p>
+    <a href="{{ url_for('report_issue') }}" class="text-brand-600 text-sm hover:underline">Report one now</a>
+  </div>
+  {% endif %}
+</section>
+
+<section>
+  <h2 class="text-lg font-semibold text-slate-700 mb-3">👍 Upvoted by Me ({{ upvoted|length }})</h2>
+  {% if upvoted %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for issue in upvoted %}
+      {% include "_issue_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-10 bg-white rounded-xl border border-dashed border-slate-300">
+    <p class="text-slate-500 text-sm">You haven't upvoted any issues yet.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upvote.js') }}"></script>
+{% endblock %}
