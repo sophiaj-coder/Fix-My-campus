@@ -1,0 +1,16 @@
+# Database
+fixmycampus.db
+
+# Uploaded images (keep the folder, ignore its contents)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+
+# OS/editor junk
+.DS_Store
+.vscode/
