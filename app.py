@@ -44,39 +44,6 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 
 # ==================================================
-# DATABASE INITIALIZATION
-# Runs when Flask starts, including under Gunicorn.
-# ==================================================
-
-def initialize_database():
-    init_db()
-
-    conn = get_db_connection()
-    try:
-        ensure_map_columns(conn)
-    finally:
-        conn.close()
-
-
-# ==================================================
-# CURRENT USER TEMPLATE CONTEXT
-# ==================================================
-
-@app.context_processor
-def inject_current_user():
-    if "user_id" not in session:
-        return {"current_user": None}
-
-    return {
-        "current_user": {
-            "user_id": session.get("user_id"),
-            "full_name": session.get("full_name", "Student"),
-            "role": session.get("role", "student")
-        }
-    }
-
-
-# ==================================================
 # DATABASE MIGRATION
 # ==================================================
 
@@ -99,6 +66,131 @@ def ensure_map_columns(conn):
         )
 
     conn.commit()
+
+
+# ==================================================
+# DATABASE INITIALIZATION + ADMIN SETUP
+# ==================================================
+
+def initialize_database():
+    init_db()
+
+    conn = get_db_connection()
+
+    try:
+        ensure_map_columns(conn)
+
+        admin_email = os.environ.get(
+            "FIXMYCAMPUS_ADMIN_EMAIL", ""
+        ).strip().lower()
+
+        admin_password = os.environ.get(
+            "FIXMYCAMPUS_ADMIN_PASSWORD", ""
+        )
+
+        admin_name = os.environ.get(
+            "FIXMYCAMPUS_ADMIN_NAME",
+            "FixMyCampus Admin"
+        )
+
+        admin_register = os.environ.get(
+            "FIXMYCAMPUS_ADMIN_REGISTER",
+            "FMC-ADMIN-2026"
+        )
+
+        if admin_email and admin_password:
+
+            existing = conn.execute(
+                """
+                SELECT user_id
+                FROM users
+                WHERE college_email = ?
+                """,
+                (admin_email,)
+            ).fetchone()
+
+            password_hash = generate_password_hash(
+                admin_password
+            )
+
+            if existing:
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET
+                        full_name = ?,
+                        password_hash = ?,
+                        role = 'admin'
+                    WHERE user_id = ?
+                    """,
+                    (
+                        admin_name,
+                        password_hash,
+                        existing["user_id"]
+                    )
+                )
+
+            else:
+                conflict = conn.execute(
+                    """
+                    SELECT user_id
+                    FROM users
+                    WHERE register_no = ?
+                    """,
+                    (admin_register,)
+                ).fetchone()
+
+                if conflict:
+                    raise RuntimeError(
+                        "Admin registration number is already in use. "
+                        "Set FIXMYCAMPUS_ADMIN_REGISTER to a unique value."
+                    )
+
+                conn.execute(
+                    """
+                    INSERT INTO users (
+                        full_name,
+                        college_email,
+                        register_no,
+                        password_hash,
+                        role
+                    )
+                    VALUES (?, ?, ?, ?, 'admin')
+                    """,
+                    (
+                        admin_name,
+                        admin_email,
+                        admin_register,
+                        password_hash
+                    )
+                )
+
+            conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
+
+# ==================================================
+# CURRENT USER TEMPLATE CONTEXT
+# ==================================================
+
+@app.context_processor
+def inject_current_user():
+    if "user_id" not in session:
+        return {"current_user": None}
+
+    return {
+        "current_user": {
+            "user_id": session.get("user_id"),
+            "full_name": session.get("full_name", "Student"),
+            "role": session.get("role", "student")
+        }
+    }
 
 
 # ==================================================
